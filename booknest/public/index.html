@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Booknest - NestJS vs Express (Comparativa interactiva)</title>
+<style>
+  :root {
+    --nest-bg: #1a365d;
+    --nest-accent: #2d6da8;
+    --nest-light: #dbeafe;
+    --exp-bg: #1e293b;
+    --exp-accent: #64748b;
+    --exp-light: #e2e8f0;
+    --text: #1e293b;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--text); background: #f8fafc; padding-top: 0;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, var(--nest-bg), #0f172a);
+    color: white; padding: 1.5rem 2rem 1rem; text-align: center;
+  }
+  header h1 { font-size: 1.4rem; letter-spacing: -0.5px; }
+  header p { font-size: 0.85rem; opacity: 0.6; margin-top: 0.3rem; }
+
+  /* Sticky toggle bar */
+  .sticky-bar {
+    position: sticky; top: 0; z-index: 100;
+    background: linear-gradient(135deg, var(--nest-bg), #0f172a);
+    padding: 0.6rem 2rem; text-align: center;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    transition: padding 0.2s;
+  }
+  .toggle-group {
+    display: inline-flex; border-radius: 8px; overflow: hidden;
+  }
+  .toggle-btn {
+    padding: 0.5rem 1.8rem; border: none; cursor: pointer;
+    font-size: 0.9rem; font-weight: 600; transition: all 0.3s;
+    background: transparent; color: rgba(255,255,255,0.5);
+  }
+  .toggle-btn .badge { font-size: 0.65rem; opacity: 0.6; display: block; font-weight: 400; }
+  .toggle-btn.active-nest {
+    background: var(--nest-accent); color: white;
+    box-shadow: 0 0 20px rgba(45,109,168,0.4);
+  }
+  .toggle-btn.active-express {
+    background: #475569; color: white;
+    box-shadow: 0 0 20px rgba(71,85,105,0.4);
+  }
+
+  /* Content */
+  .container { max-width: 1100px; margin: 0 auto; padding: 1.5rem 2rem; }
+
+  /* Sections */
+  .section { margin-bottom: 2.5rem; }
+  .section-title {
+    font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem;
+    padding-bottom: 0.5rem; border-bottom: 3px solid #e2e8f0;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .section-title .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 50%;
+    font-size: 0.75rem; font-weight: 700; color: white;
+    background: var(--nest-accent);
+  }
+  body.mode-express .section-title .num { background: var(--exp-accent); }
+
+  /* Explanation box */
+  .explanation {
+    padding: 1rem 1.2rem; border-radius: 8px; margin-bottom: 1rem;
+    font-size: 0.9rem; line-height: 1.6; border-left: 4px solid var(--nest-accent);
+    background: var(--nest-light); transition: all 0.3s;
+  }
+  body.mode-express .explanation {
+    border-left-color: var(--exp-accent); background: var(--exp-light);
+  }
+  .explain-nest, .explain-express { transition: opacity 0.3s; }
+  .explain-nest { display: block; }
+  .explain-express { display: none; }
+  body.mode-express .explain-nest { display: none; }
+  body.mode-express .explain-express { display: block; }
+  .explanation .tag {
+    display: inline-block; padding: 0.1rem 0.5rem; border-radius: 4px;
+    font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+    margin-right: 0.5rem; color: white;
+  }
+  .tag-nest { background: var(--nest-accent); }
+  .tag-express { background: var(--exp-accent); }
+
+  /* Comparison cards */
+  .code-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 768px) { .code-grid { grid-template-columns: 1fr; } }
+
+  .code-card {
+    background: white; border-radius: 10px; overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    border: 2px solid transparent; transition: all 0.3s;
+    opacity: 0.5;
+  }
+  .code-card.highlight {
+    opacity: 1; border-color: var(--nest-accent);
+    box-shadow: 0 0 0 3px rgba(45,109,168,0.15);
+  }
+  body.mode-express .code-card.highlight {
+    border-color: var(--exp-accent);
+    box-shadow: 0 0 0 3px rgba(71,85,105,0.15);
+  }
+  .code-card-header {
+    padding: 0.6rem 1rem; font-size: 0.78rem; font-weight: 600;
+    color: white; display: flex; justify-content: space-between; align-items: center;
+  }
+  .code-card-header.nestjs { background: var(--nest-accent); }
+  .code-card-header.express { background: var(--exp-accent); }
+  .code-card-body { padding: 1rem; overflow-x: auto; }
+  .code-card-body pre {
+    font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.78rem; line-height: 1.6; color: #334155;
+  }
+  .comment { color: #64748b; font-style: italic; }
+  .keyword { color: #2563eb; font-weight: 600; }
+  .decorator { color: #7c3aed; }
+  .string { color: #059669; }
+  .number { color: #d97706; }
+
+  /* Summary table */
+  .diff-table {
+    width: 100%; border-collapse: collapse; background: white;
+    border-radius: 10px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  .diff-table th {
+    background: var(--nest-accent); color: white; padding: 0.8rem 1rem;
+    text-align: left; font-size: 0.85rem;
+  }
+  body.mode-express .diff-table th { background: var(--exp-accent); }
+  .diff-table td {
+    padding: 0.8rem 1rem; border-bottom: 1px solid #e2e8f0;
+    font-size: 0.85rem; vertical-align: top;
+  }
+  .diff-table tr:last-child td { border: none; }
+  .diff-table td:first-child { font-weight: 600; width: 130px; color: #475569; }
+  .col-nest { background: #eff6ff; }
+  body.mode-express .col-nest { background: #f8fafc; opacity: 0.6; }
+  .col-express { background: #f8fafc; }
+  body.mode-express .col-express { background: #f1f5f9; }
+
+  /* Live demo - dual panel */
+  .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 900px) { .demo-grid { grid-template-columns: 1fr; } }
+
+  .demo-panel {
+    background: white; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    overflow: hidden; transition: all 0.3s; position: relative;
+  }
+  .demo-panel.locked { opacity: 0.5; }
+  .demo-panel.active-nest { box-shadow: 0 0 0 3px var(--nest-accent); }
+  .demo-panel.active-express { box-shadow: 0 0 0 3px var(--exp-accent); }
+
+  .demo-overlay {
+    position: absolute; inset: 0; z-index: 10;
+    display: none; align-items: center; justify-content: center;
+    background: rgba(255,255,255,0.6); backdrop-filter: blur(2px);
+    border-radius: 10px; font-size: 0.85rem; color: #64748b; font-weight: 500;
+    cursor: default;
+  }
+  .demo-panel.locked .demo-overlay { display: flex; }
+  .demo-overlay .lock-icon { font-size: 1.5rem; display: block; text-align: center; margin-bottom: 0.3rem; }
+
+  .demo-header {
+    padding: 0.6rem 1rem; font-size: 0.8rem; font-weight: 600;
+    color: white; display: flex; justify-content: space-between; align-items: center;
+  }
+  .demo-header.nestjs { background: var(--nest-accent); }
+  .demo-header.express { background: var(--exp-accent); }
+  .demo-header .status {
+    font-size: 0.65rem; padding: 0.15rem 0.5rem; border-radius: 10px;
+    background: rgba(255,255,255,0.2);
+  }
+
+  .demo-body { padding: 0.8rem; }
+
+  /* CRUD forms compactos */
+  .crud-row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.5rem; align-items: center; }
+  .crud-row label { font-size: 0.65rem; font-weight: 600; color: #64748b; min-width: 50px; }
+  .crud-input {
+    padding: 0.25rem 0.4rem; border: 1px solid #e2e8f0; border-radius: 4px;
+    font-size: 0.7rem; flex: 1; min-width: 60px; max-width: 120px;
+  }
+  .crud-input:focus { outline: none; border-color: var(--nest-accent); }
+  body.mode-express .crud-input:focus { border-color: var(--exp-accent); }
+  .crud-select {
+    padding: 0.25rem 0.4rem; border: 1px solid #e2e8f0; border-radius: 4px;
+    font-size: 0.7rem; min-width: 100px; max-width: 140px;
+  }
+
+  .demo-btn {
+    padding: 0.3rem 0.6rem; border: none; border-radius: 4px; cursor: pointer;
+    font-size: 0.68rem; font-weight: 500; transition: all 0.15s; white-space: nowrap;
+  }
+  .demo-btn:hover { transform: translateY(-1px); }
+  .demo-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; pointer-events: none; }
+  .demo-btn.sm { padding: 0.2rem 0.45rem; font-size: 0.6rem; }
+
+  .btn-nest { background: var(--nest-accent); color: white; }
+  .btn-exp { background: var(--exp-accent); color: white; }
+  .btn-nest:hover, body.mode-express .btn-primary:hover { filter: brightness(1.1); }
+  .btn-get { background: #2563eb; color: white; }
+  .btn-get:hover { background: #1d4ed8; }
+  .btn-post { background: #059669; color: white; }
+  .btn-post:hover { background: #047857; }
+  .btn-patch { background: #d97706; color: white; }
+  .btn-patch:hover { background: #b45309; }
+  .btn-danger { background: #dc2626; color: white; }
+  .btn-danger:hover { background: #b91c1c; }
+
+  .crud-section { margin-bottom: 0.5rem; }
+  .crud-section-title {
+    font-size: 0.68rem; font-weight: 600; color: #475569;
+    margin-bottom: 0.3rem; padding-bottom: 0.15rem; border-bottom: 1px solid #e2e8f0;
+  }
+
+  .result-box {
+    background: #0f172a; color: #e2e8f0; border-radius: 6px;
+    padding: 0.6rem; font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem; min-height: 50px; white-space: pre-wrap; overflow-x: auto;
+    margin-top: 0.4rem; max-height: 150px; overflow-y: auto;
+  }
+  .result-box .ok { color: #34d399; }
+  .result-box .err { color: #f87171; }
+
+  .loading {
+    display: inline-block; width: 10px; height: 10px;
+    border: 2px solid rgba(255,255,255,0.3); border-top-color: white;
+    border-radius: 50%; animation: spin 0.6s linear infinite;
+    margin-right: 0.3rem; vertical-align: middle;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>✈️ Booknest — NestJS vs Express</h1>
+  <p>Selecciona un framework para ver la comparativa adaptada</p>
+</header>
+
+<div class="sticky-bar">
+  <div class="toggle-group">
+    <button class="toggle-btn active-nest" onclick="setMode('nestjs')">
+      NestJS <span class="badge">TypeScript · Decoradores · DI</span>
+    </button>
+    <button class="toggle-btn" onclick="setMode('express')">
+      Express <span class="badge">JavaScript · Funciones · Manual</span>
+    </button>
+  </div>
+</div>
+
+<div class="container">
+  <!-- Sección 1: Diferencias clave -->
+  <div class="section">
+    <div class="section-title"><span class="num">1</span> Diferencias clave</div>
+
+    <div class="explanation">
+      <div class="explain-nest"><span class="tag tag-nest">NestJS</span> NestJS impone una arquitectura <strong>modular y estructurada</strong>. Cada componente tiene su lugar: los <strong>Controladores</strong> gestionan rutas, los <strong>Servicios</strong> contienen la lógica, los <strong>DTOs</strong> validan datos, y los <strong>Módulos</strong> lo organizan todo. Esto hace que el código sea predecible, testeable y escalable.</div>
+      <div class="explain-express"><span class="tag tag-express">Express</span> Express te da <strong>total libertad</strong> para organizar el código como quieras. Esto es una ventaja para proyectos pequeños, pero cuando el proyecto crece, la falta de estructura obligatoria hace que cada desarrollador organice el código de forma distinta, dificultando el mantenimiento.</div>
+    </div>
+
+    <table class="diff-table">
+      <thead><tr><th>Concepto</th><th>NestJS</th><th>Express</th></tr></thead>
+      <tbody>
+        <tr><td>Ruteo</td><td class="col-nest">Decoradores: <code>@Get()</code>, <code>@Post()</code></td><td class="col-express">Funciones: <code>app.get()</code>, <code>app.post()</code></td></tr>
+        <tr><td>Parámetros</td><td class="col-nest"><code>@Param('id', ParseIntPipe)</code> — validación automática</td><td class="col-express"><code>Number(req.params.id)</code> — manual</td></tr>
+        <tr><td>Body</td><td class="col-nest"><code>@Body() dto</code> — tipado + DTO</td><td class="col-express"><code>req.body</code> — crudo, sin control</td></tr>
+        <tr><td>Inyección Dependencias</td><td class="col-nest"><code>@Injectable()</code> + constructor — automático</td><td class="col-express">Acceso directo a arrays — sin DI</td></tr>
+        <tr><td>Errores HTTP</td><td class="col-nest"><code>throw new NotFoundException()</code> → 404 automático</td><td class="col-express"><code>res.status(404).json(...)</code> — manual</td></tr>
+        <tr><td>Arquitectura</td><td class="col-nest">Modular (Module → Controller → Service) — obligatorio</td><td class="col-express">Libre — todo en un archivo o como quieras</td></tr>
+        <tr><td>Lenguaje</td><td class="col-nest">TypeScript (tipado estático)</td><td class="col-express">JavaScript (tipado dinámico)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Sección 2: Controlador / Rutas -->
+  <div class="section">
+    <div class="section-title"><span class="num">2</span> Controlador / Rutas</div>
+
+    <div class="explanation">
+      <div class="explain-nest"><span class="tag tag-nest">NestJS</span> Los <strong>decoradores</strong> son la clave. <code>@Controller('flights')</code> asigna un prefijo de ruta. <code>@Get(':id')</code> asigna el método HTTP. <code>@Param('id', ParseIntPipe)</code> extrae y valida el parámetro automáticamente. El controlador <strong>no usa req ni res</strong>, solo devuelve datos y NestJS se encarga del resto.</div>
+      <div class="explain-express"><span class="tag tag-express">Express</span> En Express defines las rutas con funciones: <code>router.get('/:id', callback)</code>. Todo es explícito: tienes que leer <code>req.params</code>, convertir a número manualmente, comprobar si existe el recurso, y escribir <code>res.status().json()</code> para cada respuesta. Más control, pero también más código repetitivo y propenso a errores.</div>
+    </div>
+
+    <div class="code-grid">
+      <div class="code-card highlight" id="card-nest-1">
+        <div class="code-card-header nestjs">NestJS — flights.controller.ts</div>
+        <div class="code-card-body">
+<pre><span class="decorator">@Controller</span>(<span class="string">'flights'</span>)
+<span class="keyword">export class</span> FlightsController {
+  <span class="keyword">constructor</span>(
+    <span class="keyword">private readonly</span> flightsService: FlightsService
+  ) {} <span class="comment">// ← DI automática</span>
+
+  <span class="decorator">@Get</span>(<span class="string">':id'</span>)
+  findOne(
+    <span class="decorator">@Param</span>(<span class="string">'id'</span>, ParseIntPipe) id: <span class="keyword">number</span>
+  ) { <span class="comment">// ← Params validados</span>
+    <span class="keyword">return</span> <span class="keyword">this</span>.flightsService.findOne(id);
+  } <span class="comment">// ← NestJS devuelve JSON automáticamente</span>
+
+  <span class="decorator">@Post</span>()
+  create(
+    <span class="decorator">@Body</span>() dto: CreateFlightDto
+  ) { <span class="comment">// ← Body tipado</span>
+    <span class="keyword">return</span> <span class="keyword">this</span>.flightsService.create(dto);
+  }
+}</pre>
+        </div>
+      </div>
+      <div class="code-card" id="card-exp-1">
+        <div class="code-card-header express">Express — routes/flights.js</div>
+        <div class="code-card-body">
+<pre><span class="keyword">const</span> router = <span class="keyword">require</span>(<span class="string">'express'</span>).Router();
+
+router.get(<span class="string">'/:id'</span>, (req, res) => {
+  <span class="keyword">const</span> id = Number(req.params.id);
+  <span class="comment">//     ↑ Parse manual (si es texto → NaN)</span>
+  <span class="keyword">const</span> flight = flights.find(f => f.id === id);
+  <span class="keyword">if</span> (!flight)
+    <span class="keyword">return</span> res.status(404).json({ message: <span class="string">'...'</span> });
+  <span class="comment">//           ↑ Error manual en cada ruta</span>
+  res.json(flight);
+});
+
+router.post(<span class="string">'/'</span>, (req, res) => {
+  <span class="keyword">const</span> flight = { id: nextId++, ...req.body };
+  <span class="comment">//     ↑ req.body sin validar, sin tipos</span>
+  flights.push(flight);
+  res.status(201).json(flight);
+});</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sección 3: Inyección de Dependencias -->
+  <div class="section">
+    <div class="section-title"><span class="num">3</span> Inyección de Dependencias</div>
+
+    <div class="explanation">
+      <div class="explain-nest"><span class="tag tag-nest">NestJS</span> La <strong>Inyección de Dependencias</strong> es automática. <code>BookingsService</code> declara en su constructor que necesita <code>FlightsService</code>, y NestJS crea una instancia y la inyecta. No hay que instanciar nada manualmente. Esto facilita los tests: puedes sustituir <code>FlightsService</code> por un mock sin tocar el código.</div>
+      <div class="explain-express"><span class="tag tag-express">Express</span> Express no tiene DI. Para que <code>bookings.js</code> acceda a los datos de vuelos, tenemos que <strong>pasar el array manualmente</strong> desde <code>server.js</code>. Es una solución funcional pero frágil: si cambia la estructura, hay que acordarse de actualizar todas las referencias. En proyectos grandes se vuelve inmanejable.</div>
+    </div>
+
+    <div class="code-grid">
+      <div class="code-card highlight" id="card-nest-2">
+        <div class="code-card-header nestjs">NestJS — bookings.service.ts</div>
+        <div class="code-card-body">
+<pre><span class="decorator">@Injectable</span>()
+<span class="keyword">export class</span> BookingsService {
+  <span class="keyword">constructor</span>(
+    <span class="keyword">private readonly</span> flightsService: FlightsService
+  ) {} <span class="comment">// ← NestJS inyecta FlightsService automáticamente</span>
+
+  create(dto: CreateBookingDto): Booking {
+    <span class="keyword">const</span> flight = <span class="keyword">this</span>.flightsService
+      .decreaseSeats(dto.flightId, dto.seatCount);
+    <span class="comment">//       ↑ Llama al servicio con total seguridad</span>
+    <span class="keyword">const</span> totalPrice = flight.price * dto.seatCount;
+    <span class="comment">// ... crear y devolver reserva</span>
+  }
+}</pre>
+        </div>
+      </div>
+      <div class="code-card" id="card-exp-2">
+        <div class="code-card-header express">Express — routes/bookings.js</div>
+        <div class="code-card-body">
+<pre><span class="comment">// No hay DI. Pasamos el array "a mano"</span>
+<span class="keyword">module.exports</span> = <span class="keyword">function</span> (flightsRef) {
+  <span class="comment">//                ↑ Referencia manual al array</span>
+  router.post(<span class="string">'/'</span>, (req, res) => {
+    <span class="keyword">const</span> flight = flightsRef
+      .find(f => f.id === Number(req.body.flightId));
+    <span class="comment">//       ↑ Búsqueda manual, sin garantías</span>
+    flight.availableSeats -= req.body.seatCount;
+  });
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sección 4: DTOs y validación -->
+  <div class="section">
+    <div class="section-title"><span class="num">4</span> DTOs y validación de datos</div>
+
+    <div class="explanation">
+      <div class="explain-nest"><span class="tag tag-nest">NestJS</span> Los <strong>DTOs</strong> (Data Transfer Objects) definen exactamente qué campos espera cada endpoint y de qué tipo son. TypeScript lo valida en <strong>compilación</strong>: si envías <code>price</code> como string cuando se espera number, el código ni siquiera compila. El decorador <code>@Body() dto: CreateFlightDto</code> asegura que el body cumple el contrato.</div>
+      <div class="explain-express"><span class="tag tag-express">Express</span> En Express, <code>req.body</code> acepta <strong>cualquier cosa</strong>. Para validar hay que escribir middleware manual, como el <code>validateFields</code> del proyecto. No hay garantía de que todos los endpoints tengan validación — depende de que el desarrollador se acuerde de añadirla. Los errores aparecen en ejecución, no en compilación.</div>
+    </div>
+
+    <div class="code-grid">
+      <div class="code-card highlight" id="card-nest-3">
+        <div class="code-card-header nestjs">NestJS — create-flight.dto.ts</div>
+        <div class="code-card-body">
+<pre><span class="keyword">export class</span> CreateFlightDto {
+  <span class="keyword">readonly</span> airline: <span class="keyword">string</span>;
+  <span class="keyword">readonly</span> flightNumber: <span class="keyword">string</span>;
+  <span class="keyword">readonly</span> origin: <span class="keyword">string</span>;
+  <span class="keyword">readonly</span> destination: <span class="keyword">string</span>;
+  <span class="keyword">readonly</span> departureDate: <span class="keyword">string</span>;
+  <span class="keyword">readonly</span> price: <span class="keyword">number</span>;
+  <span class="keyword">readonly</span> availableSeats: <span class="keyword">number</span>;
+}
+<span class="comment">// TypeScript valida en COMPILACIÓN:
+// si envías price como string → error al compilar</span></pre>
+        </div>
+      </div>
+      <div class="code-card" id="card-exp-3">
+        <div class="code-card-header express">Express — middleware/validate.js</div>
+        <div class="code-card-body">
+<pre><span class="comment">// Validación artesanal con middleware</span>
+<span class="keyword">function</span> validateFields(requiredFields) {
+  <span class="keyword">return</span> (req, res, next) => {
+    <span class="keyword">for</span> (<span class="keyword">const</span> field <span class="keyword">of</span> requiredFields) {
+      <span class="keyword">const</span> val = req.body[field.name];
+      <span class="keyword">if</span> (!val) <span class="keyword">return</span> res.status(400).json({
+        message: `<span class="string">'${field.name}' es obligatorio</span>`
+      });
+    }
+    next();
+  };
+}
+<span class="comment">// Hay que acordarse de añadirlo en cada ruta</span>
+router.post(<span class="string">'/'</span>,
+  validateFields([{ name: <span class="string">'price'</span>, type: <span class="string">'number'</span> }]),
+  (req, res) => { <span class="comment">/* crear */</span> });</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sección 5: Manejo de errores -->
+  <div class="section">
+    <div class="section-title"><span class="num">5</span> Manejo de errores</div>
+
+    <div class="explanation">
+      <div class="explain-nest"><span class="tag tag-nest">NestJS</span> NestJS tiene excepciones HTTP nativas: <code>NotFoundException</code>, <code>BadRequestException</code>, <code>UnauthorizedException</code>, etc. Solo hay que lanzarlas con <code>throw</code> y NestJS captura la excepción, construye la respuesta JSON con el código HTTP correcto, y la envía automáticamente. El desarrollador <strong>no escribe res.status()</strong> en ningún sitio.</div>
+      <div class="explain-express"><span class="tag tag-express">Express</span> En Express cada ruta debe gestionar sus errores manualmente: <code>res.status(404).json(...)</code>. Si en una ruta te olvidas de comprobar un caso de error, la aplicación puede responder 500 (Internal Server Error) o colgarse. Es responsabilidad del desarrollador acordarse de escribir la respuesta de error en cada endpoint.</div>
+    </div>
+
+    <div class="code-grid">
+      <div class="code-card highlight" id="card-nest-4">
+        <div class="code-card-header nestjs">NestJS — flights.service.ts</div>
+        <div class="code-card-body">
+<pre>findOne(id: <span class="keyword">number</span>): Flight {
+  <span class="keyword">const</span> flight = <span class="keyword">this</span>.flights.find(f => f.id === id);
+  <span class="keyword">if</span> (!flight)
+    <span class="keyword">throw new</span> NotFoundException(
+      <span class="string">`Flight #${id} not found`</span>
+    );
+  <span class="comment">// ↑ NestJS captura esto y devuelve 404 automático:
+  //   { "statusCode": 404, "message": "Flight #X not found" }
+  //   sin que escribas res.status()</span>
+  <span class="keyword">return</span> flight;
+}</pre>
+        </div>
+      </div>
+      <div class="code-card" id="card-exp-4">
+        <div class="code-card-header express">Express — routes/flights.js</div>
+        <div class="code-card-body">
+<pre>router.get(<span class="string">'/:id'</span>, (req, res) => {
+  <span class="keyword">const</span> id = Number(req.params.id);
+  <span class="keyword">const</span> flight = flights.find(f => f.id === id);
+  <span class="keyword">if</span> (!flight)
+    <span class="keyword">return</span> res.status(404).json({
+      message: <span class="string">'Vuelo no encontrado'</span>
+    });
+  <span class="comment">//    ↑ Tienes que escribir la respuesta
+  //      de error en CADA ruta. Si te olvidas,
+  //      la app responde 500 sin mensaje.</span>
+  res.json(flight);
+});</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sección 6: Demo en vivo -->
+  <div class="section">
+    <div class="section-title"><span class="num">6</span> Demo en vivo</div>
+
+    <div class="explanation">
+      <div class="explain-nest"><span class="tag tag-nest">NestJS</span> La API de NestJS corre en <strong>http://localhost:3000</strong>. Todos los endpoints están mapeados automáticamente gracias a los decoradores. Los datos se sirven con la estructura definida en los DTOs y las interfaces.</div>
+      <div class="explain-express"><span class="tag tag-express">Express</span> La API de Express corre en <strong>http://localhost:3001</strong>. Los endpoints están definidos manualmente con <code>router.get()</code>, <code>router.post()</code>, etc. La funcionalidad es la misma, pero el código detrás es completamente diferente.</div>
+    </div>
+
+    <div class="demo-grid">
+      <!-- Panel NestJS -->
+      <div class="demo-panel active-nest" id="demo-nest">
+        <div class="demo-overlay"><div><div class="lock-icon">🔒</div>Cambia a NestJS para interactuar</div></div>
+        <div class="demo-header nestjs">
+          <span>NestJS — :3000</span><span class="status">activo</span>
+        </div>
+        <div class="demo-body">
+          <div class="crud-section">
+            <div class="crud-section-title">📋 Consultas</div>
+            <div class="crud-row">
+              <button class="demo-btn btn-get" onclick="nestGet('/flights')">GET /flights</button>
+              <button class="demo-btn btn-get" onclick="nestGet('/bookings')">GET /bookings</button>
+            </div>
+          </div>
+
+          <div class="crud-section">
+            <div class="crud-section-title">✈️ Crear vuelo</div>
+            <div class="crud-row" id="nest-flight-form">
+              <input class="crud-input" id="nf-airline" placeholder="Aerolínea" value="Iberia">
+              <input class="crud-input" id="nf-number" placeholder="Nº vuelo" value="IB999">
+              <input class="crud-input" id="nf-origin" placeholder="Origen" value="Madrid">
+              <input class="crud-input" id="nf-dest" placeholder="Destino" value="Londres">
+              <input class="crud-input" id="nf-price" type="number" placeholder="€" value="200">
+              <input class="crud-input" id="nf-seats" type="number" placeholder="Asientos" value="50">
+              <button class="demo-btn btn-post" onclick="nestCreateFlight()">POST</button>
+            </div>
+          </div>
+
+          <div class="crud-section">
+            <div class="crud-section-title">🎫 Crear reserva</div>
+            <div class="crud-row" id="nest-booking-form">
+              <select class="crud-select" id="nb-flight"></select>
+              <input class="crud-input" id="nb-name" placeholder="Nombre" value="Carlos">
+              <input class="crud-input" id="nb-email" placeholder="Email" value="c@mail.com">
+              <input class="crud-input" id="nb-seats" type="number" placeholder="Asientos" value="1" style="max-width:60px">
+              <button class="demo-btn btn-post" onclick="nestCreateBooking()">POST</button>
+            </div>
+          </div>
+
+          <div class="crud-section">
+            <div class="crud-section-title">🔄 Acciones rápidas</div>
+            <div class="crud-row">
+              <input class="crud-input" id="nest-patch-id" placeholder="ID reserva" style="max-width:70px">
+              <select class="crud-select" id="nest-patch-status">
+                <option value="completed">completar</option>
+                <option value="cancelled">cancelar</option>
+              </select>
+              <button class="demo-btn btn-patch sm" onclick="nestPatchBooking()">PATCH</button>
+              <input class="crud-input" id="nest-del-id" placeholder="ID a borrar" style="max-width:70px">
+              <button class="demo-btn btn-danger sm" onclick="nestDelete()">DELETE</button>
+            </div>
+          </div>
+
+          <div class="result-box" id="result-nest"><span class="comment">// NestJS · http://localhost:3000</span></div>
+        </div>
+      </div>
+
+      <!-- Panel Express -->
+      <div class="demo-panel locked" id="demo-exp">
+        <div class="demo-overlay"><div><div class="lock-icon">🔒</div>Cambia a Express para interactuar</div></div>
+        <div class="demo-header express">
+          <span>Express — :3001</span><span class="status">bloqueado</span>
+        </div>
+        <div class="demo-body">
+          <div class="crud-section">
+            <div class="crud-section-title">📋 Consultas</div>
+            <div class="crud-row">
+              <button class="demo-btn btn-get" onclick="expGet('/flights')">GET /flights</button>
+              <button class="demo-btn btn-get" onclick="expGet('/bookings')">GET /bookings</button>
+            </div>
+          </div>
+
+          <div class="crud-section">
+            <div class="crud-section-title">✈️ Crear vuelo</div>
+            <div class="crud-row" id="exp-flight-form">
+              <input class="crud-input" id="ef-airline" placeholder="Aerolínea" value="Ryanair">
+              <input class="crud-input" id="ef-number" placeholder="Nº vuelo" value="FR888">
+              <input class="crud-input" id="ef-origin" placeholder="Origen" value="Barcelona">
+              <input class="crud-input" id="ef-dest" placeholder="Destino" value="Paris">
+              <input class="crud-input" id="ef-price" type="number" placeholder="€" value="45">
+              <input class="crud-input" id="ef-seats" type="number" placeholder="Asientos" value="100">
+              <button class="demo-btn btn-post" onclick="expCreateFlight()">POST</button>
+            </div>
+          </div>
+
+          <div class="crud-section">
+            <div class="crud-section-title">🎫 Crear reserva</div>
+            <div class="crud-row" id="exp-booking-form">
+              <select class="crud-select" id="eb-flight"></select>
+              <input class="crud-input" id="eb-name" placeholder="Nombre" value="Ana">
+              <input class="crud-input" id="eb-email" placeholder="Email" value="a@mail.com">
+              <input class="crud-input" id="eb-seats" type="number" placeholder="Asientos" value="1" style="max-width:60px">
+              <button class="demo-btn btn-post" onclick="expCreateBooking()">POST</button>
+            </div>
+          </div>
+
+          <div class="crud-section">
+            <div class="crud-section-title">🔄 Acciones rápidas</div>
+            <div class="crud-row">
+              <input class="crud-input" id="exp-patch-id" placeholder="ID reserva" style="max-width:70px">
+              <select class="crud-select" id="exp-patch-status">
+                <option value="completed">completar</option>
+                <option value="cancelled">cancelar</option>
+              </select>
+              <button class="demo-btn btn-patch sm" onclick="expPatchBooking()">PATCH</button>
+              <input class="crud-input" id="exp-del-id" placeholder="ID a borrar" style="max-width:70px">
+              <button class="demo-btn btn-danger sm" onclick="expDelete()">DELETE</button>
+            </div>
+          </div>
+
+          <div class="result-box" id="result-exp"><span class="comment">// Express · http://localhost:3001</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentMode = 'nestjs';
+
+  function setMode(mode) {
+    currentMode = mode;
+    document.body.className = mode === 'nestjs' ? '' : 'mode-express';
+
+    document.querySelectorAll('.toggle-btn').forEach(b => b.className = 'toggle-btn');
+    document.querySelector(mode === 'nestjs' ? '.toggle-btn:first-child' : '.toggle-btn:last-child')
+      .classList.add(mode === 'nestjs' ? 'active-nest' : 'active-express');
+
+    document.querySelectorAll('.code-card').forEach((c, i) => {
+      c.classList.toggle('highlight', (mode === 'nestjs' && i % 2 === 0) || (mode === 'express' && i % 2 === 1));
+    });
+
+    const nestP = document.getElementById('demo-nest');
+    const expP = document.getElementById('demo-exp');
+    const isNest = mode === 'nestjs';
+    nestP.className = 'demo-panel ' + (isNest ? 'active-nest' : 'locked');
+    expP.className = 'demo-panel ' + (isNest ? 'locked' : 'active-express');
+    nestP.querySelector('.status').textContent = isNest ? 'activo' : 'bloqueado';
+    expP.querySelector('.status').textContent = isNest ? 'bloqueado' : 'activo';
+
+    // Cargar selects de vuelos al activar
+    if (isNest) loadNestFlightSelect();
+    else loadExpFlightSelect();
+  }
+
+  // --- Utilidades ---
+  function $(id) { return document.getElementById(id); }
+  function val(id) { return $(id).value; }
+  function show(boxId, data, isErr) {
+    $(boxId).innerHTML = (isErr ? '<span class="err">✖ Error</span>\n' : '<span class="ok">✔ OK</span>\n') + JSON.stringify(data, null, 2);
+  }
+
+  async function apiNest(m, p, b) {
+    return fetch('http://localhost:3000' + p, { method: m, headers: { 'Content-Type': 'application/json' }, body: b ? JSON.stringify(b) : undefined });
+  }
+  async function apiExp(m, p, b) {
+    return fetch('http://localhost:3001' + p, { method: m, headers: { 'Content-Type': 'application/json' }, body: b ? JSON.stringify(b) : undefined });
+  }
+
+  // --- NESTJS CRUD ---
+  async function loadNestFlightSelect() {
+    try {
+      const flights = await (await apiNest('GET', '/flights')).json();
+      $('nb-flight').innerHTML = flights.map(f => `<option value="${f.id}">${f.airline} ${f.flightNumber} (€${f.price})</option>`).join('');
+    } catch {}
+  }
+
+  async function nestGet(path) {
+    $('result-nest').innerHTML = '<span class="loading"></span>';
+    try { show('result-nest', await (await apiNest('GET', path)).json()); }
+    catch (e) { show('result-nest', { error: e.message }, true); }
+  }
+
+  async function nestCreateFlight() {
+    $('result-nest').innerHTML = '<span class="loading"></span>';
+    try {
+      const body = {
+        airline: val('nf-airline'), flightNumber: val('nf-number'), origin: val('nf-origin'),
+        destination: val('nf-dest'), departureDate: '2026-07-25', departureTime: '10:00', arrivalTime: '12:00',
+        price: Number(val('nf-price')), availableSeats: Number(val('nf-seats')),
+      };
+      const res = await apiNest('POST', '/flights', body);
+      show('result-nest', await res.json(), !res.ok);
+      loadNestFlightSelect();
+    } catch (e) { show('result-nest', { error: e.message }, true); }
+  }
+
+  async function nestCreateBooking() {
+    $('result-nest').innerHTML = '<span class="loading"></span>';
+    try {
+      const body = {
+        flightId: Number(val('nb-flight')), passengerName: val('nb-name'),
+        passengerEmail: val('nb-email'), seatCount: Number(val('nb-seats')),
+      };
+      const res = await apiNest('POST', '/bookings', body);
+      show('result-nest', await res.json(), !res.ok);
+    } catch (e) { show('result-nest', { error: e.message }, true); }
+  }
+
+  async function nestPatchBooking() {
+    const id = val('nest-patch-id');
+    if (!id) return show('result-nest', { error: 'Escribe un ID de reserva' }, true);
+    $('result-nest').innerHTML = '<span class="loading"></span>';
+    try {
+      const res = await apiNest('PATCH', '/bookings/' + id, { status: val('nest-patch-status') });
+      show('result-nest', await res.json(), !res.ok);
+    } catch (e) { show('result-nest', { error: e.message }, true); }
+  }
+
+  async function nestDelete() {
+    const id = val('nest-del-id');
+    if (!id) return show('result-nest', { error: 'Escribe un ID' }, true);
+    $('result-nest').innerHTML = '<span class="loading"></span>';
+    try {
+      await apiNest('DELETE', '/bookings/' + id);
+      show('result-nest', { message: 'Recurso #' + id + ' eliminado (NestJS)' });
+    } catch (e) { show('result-nest', { error: e.message }, true); }
+  }
+
+  // --- EXPRESS CRUD ---
+  async function loadExpFlightSelect() {
+    try {
+      const flights = await (await apiExp('GET', '/flights')).json();
+      $('eb-flight').innerHTML = flights.map(f => `<option value="${f.id}">${f.airline} ${f.flightNumber} (€${f.price})</option>`).join('');
+    } catch {}
+  }
+
+  async function expGet(path) {
+    $('result-exp').innerHTML = '<span class="loading"></span>';
+    try { show('result-exp', await (await apiExp('GET', path)).json()); }
+    catch (e) { show('result-exp', { error: e.message }, true); }
+  }
+
+  async function expCreateFlight() {
+    $('result-exp').innerHTML = '<span class="loading"></span>';
+    try {
+      const body = {
+        airline: val('ef-airline'), flightNumber: val('ef-number'), origin: val('ef-origin'),
+        destination: val('ef-dest'), departureDate: '2026-07-25', departureTime: '10:00', arrivalTime: '12:00',
+        price: Number(val('ef-price')), availableSeats: Number(val('ef-seats')),
+      };
+      const res = await apiExp('POST', '/flights', body);
+      show('result-exp', await res.json(), !res.ok);
+      loadExpFlightSelect();
+    } catch (e) { show('result-exp', { error: e.message }, true); }
+  }
+
+  async function expCreateBooking() {
+    $('result-exp').innerHTML = '<span class="loading"></span>';
+    try {
+      const body = {
+        flightId: Number(val('eb-flight')), passengerName: val('eb-name'),
+        passengerEmail: val('eb-email'), seatCount: Number(val('eb-seats')),
+      };
+      const res = await apiExp('POST', '/bookings', body);
+      show('result-exp', await res.json(), !res.ok);
+    } catch (e) { show('result-exp', { error: e.message }, true); }
+  }
+
+  async function expPatchBooking() {
+    const id = val('exp-patch-id');
+    if (!id) return show('result-exp', { error: 'Escribe un ID de reserva' }, true);
+    $('result-exp').innerHTML = '<span class="loading"></span>';
+    try {
+      const res = await apiExp('PATCH', '/bookings/' + id, { status: val('exp-patch-status') });
+      show('result-exp', await res.json(), !res.ok);
+    } catch (e) { show('result-exp', { error: e.message }, true); }
+  }
+
+  async function expDelete() {
+    const id = val('exp-del-id');
+    if (!id) return show('result-exp', { error: 'Escribe un ID' }, true);
+    $('result-exp').innerHTML = '<span class="loading"></span>';
+    try {
+      await apiExp('DELETE', '/bookings/' + id);
+      show('result-exp', { message: 'Recurso #' + id + ' eliminado (Express)' });
+    } catch (e) { show('result-exp', { error: e.message }, true); }
+  }
+
+  setMode('nestjs');
+</script>
+</body>
+</html>
