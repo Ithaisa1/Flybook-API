@@ -74,11 +74,6 @@ let BookingsService = class BookingsService {
         this.bookings.push(booking);
         return booking;
     }
-    update(id, dto) {
-        const booking = this.findOne(id);
-        Object.assign(booking, dto);
-        return booking;
-    }
     remove(id) {
         this.findOne(id);
         this.bookings = this.bookings.filter((b) => b.id !== id);

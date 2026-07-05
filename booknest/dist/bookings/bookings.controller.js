@@ -16,7 +16,6 @@ exports.BookingsController = void 0;
 const common_1 = require("@nestjs/common");
 const bookings_service_1 = require("./bookings.service");
 const create_booking_dto_1 = require("./dto/create-booking.dto");
-const update_booking_dto_1 = require("./dto/update-booking.dto");
 let BookingsController = class BookingsController {
     bookingsService;
     constructor(bookingsService) {
@@ -30,9 +29,6 @@ let BookingsController = class BookingsController {
     }
     create(dto) {
         return this.bookingsService.create(dto);
-    }
-    update(id, dto) {
-        return this.bookingsService.update(id, dto);
     }
     remove(id) {
         return this.bookingsService.remove(id);
@@ -59,14 +55,6 @@ __decorate([
     __metadata("design:paramtypes", [create_booking_dto_1.CreateBookingDto]),
     __metadata("design:returntype", void 0)
 ], BookingsController.prototype, "create", null);
-__decorate([
-    (0, common_1.Patch)(':id'),
-    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
-    __param(1, (0, common_1.Body)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number, update_booking_dto_1.UpdateBookingDto]),
-    __metadata("design:returntype", void 0)
-], BookingsController.prototype, "update", null);
 __decorate([
     (0, common_1.Delete)(':id'),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),

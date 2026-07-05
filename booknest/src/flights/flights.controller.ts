@@ -4,13 +4,11 @@ import {
   Post,
   Body,
   Param,
-  Patch,
   Delete,
   ParseIntPipe,
 } from '@nestjs/common';
 import { FlightsService } from './flights.service';
 import { CreateFlightDto } from './dto/create-flight.dto';
-import { UpdateFlightDto } from './dto/update-flight.dto';
 
 @Controller('flights')
 export class FlightsController {
@@ -29,11 +27,6 @@ export class FlightsController {
   @Post()
   create(@Body() dto: CreateFlightDto) {
     return this.flightsService.create(dto);
-  }
-
-  @Patch(':id')
-  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateFlightDto) {
-    return this.flightsService.update(id, dto);
   }
 
   @Delete(':id')

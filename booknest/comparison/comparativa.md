@@ -78,12 +78,6 @@ app.post('/flights', (req, res) => {
   res.status(201).json(flight);
 });
 
-app.patch('/flights/:id', (req, res) => {
-  const flight = flights.find(f => f.id === Number(req.params.id));
-  if (!flight) return res.status(404).json({ message: '...' });
-  Object.assign(flight, req.body);
-  res.json(flight);
-});
 
 app.delete('/flights/:id', (req, res) => {
   const idx = flights.findIndex(f => f.id === Number(req.params.id));

@@ -216,8 +216,7 @@
   .btn-get:hover { background: #1d4ed8; }
   .btn-post { background: #059669; color: white; }
   .btn-post:hover { background: #047857; }
-  .btn-patch { background: #d97706; color: white; }
-  .btn-patch:hover { background: #b45309; }
+
   .btn-danger { background: #dc2626; color: white; }
   .btn-danger:hover { background: #b91c1c; }
 
@@ -263,6 +262,9 @@
   </div>
 </div>
 
+<div style="max-width:1100px; margin: 0 auto; padding: 0.5rem 2rem 0; text-align:center; font-size:0.8rem; color:#64748b;">
+  ⚡ Todo el código de esta página es <strong>código real del proyecto Booknest</strong> — los mismos archivos que ves en VS Code
+</div>
 <div class="container">
   <!-- Sección 1: Diferencias clave -->
   <div class="section">
@@ -353,7 +355,7 @@ router.post(<span class="string">'/'</span>, (req, res) => {
     <div class="section-title"><span class="num">3</span> Inyección de Dependencias</div>
 
     <div class="explanation">
-      <div class="explain-nest"><span class="tag tag-nest">NestJS</span> La <strong>Inyección de Dependencias</strong> es automática. <code>BookingsService</code> declara en su constructor que necesita <code>FlightsService</code>, y NestJS crea una instancia y la inyecta. No hay que instanciar nada manualmente. Esto facilita los tests: puedes sustituir <code>FlightsService</code> por un mock sin tocar el código.</div>
+      <div class="explain-nest"><span class="tag tag-nest">NestJS</span> La <strong>Inyección de Dependencias</strong> es automática. <code>BookingsService</code> declara que necesita <code>FlightsService</code> en el constructor, y NestJS lo inyecta. Para testear, pasas un simulacro desde fuera: <code>new BookingsService(mock)</code>. El servicio no se modifica ni sabe si es real o falso.</div>
       <div class="explain-express"><span class="tag tag-express">Express</span> Express no tiene DI. Para que <code>bookings.js</code> acceda a los datos de vuelos, tenemos que <strong>pasar el array manualmente</strong> desde <code>server.js</code>. Es una solución funcional pero frágil: si cambia la estructura, hay que acordarse de actualizar todas las referencias. En proyectos grandes se vuelve inmanejable.</div>
     </div>
 
@@ -541,16 +543,10 @@ router.post(<span class="string">'/'</span>,
           </div>
 
           <div class="crud-section">
-            <div class="crud-section-title">🔄 Acciones rápidas</div>
+            <div class="crud-section-title">🗑️ Eliminar</div>
             <div class="crud-row">
-              <input class="crud-input" id="nest-patch-id" placeholder="ID reserva" style="max-width:70px">
-              <select class="crud-select" id="nest-patch-status">
-                <option value="completed">completar</option>
-                <option value="cancelled">cancelar</option>
-              </select>
-              <button class="demo-btn btn-patch sm" onclick="nestPatchBooking()">PATCH</button>
-              <input class="crud-input" id="nest-del-id" placeholder="ID a borrar" style="max-width:70px">
-              <button class="demo-btn btn-danger sm" onclick="nestDelete()">DELETE</button>
+              <input class="crud-input" id="nest-del-id" placeholder="ID a borrar" style="max-width:100px">
+              <button class="demo-btn btn-danger" onclick="nestDelete()">DELETE</button>
             </div>
           </div>
 
@@ -598,16 +594,10 @@ router.post(<span class="string">'/'</span>,
           </div>
 
           <div class="crud-section">
-            <div class="crud-section-title">🔄 Acciones rápidas</div>
+            <div class="crud-section-title">🗑️ Eliminar</div>
             <div class="crud-row">
-              <input class="crud-input" id="exp-patch-id" placeholder="ID reserva" style="max-width:70px">
-              <select class="crud-select" id="exp-patch-status">
-                <option value="completed">completar</option>
-                <option value="cancelled">cancelar</option>
-              </select>
-              <button class="demo-btn btn-patch sm" onclick="expPatchBooking()">PATCH</button>
-              <input class="crud-input" id="exp-del-id" placeholder="ID a borrar" style="max-width:70px">
-              <button class="demo-btn btn-danger sm" onclick="expDelete()">DELETE</button>
+              <input class="crud-input" id="exp-del-id" placeholder="ID a borrar" style="max-width:100px">
+              <button class="demo-btn btn-danger" onclick="expDelete()">DELETE</button>
             </div>
           </div>
 
@@ -700,16 +690,6 @@ router.post(<span class="string">'/'</span>,
     } catch (e) { show('result-nest', { error: e.message }, true); }
   }
 
-  async function nestPatchBooking() {
-    const id = val('nest-patch-id');
-    if (!id) return show('result-nest', { error: 'Escribe un ID de reserva' }, true);
-    $('result-nest').innerHTML = '<span class="loading"></span>';
-    try {
-      const res = await apiNest('PATCH', '/bookings/' + id, { status: val('nest-patch-status') });
-      show('result-nest', await res.json(), !res.ok);
-    } catch (e) { show('result-nest', { error: e.message }, true); }
-  }
-
   async function nestDelete() {
     const id = val('nest-del-id');
     if (!id) return show('result-nest', { error: 'Escribe un ID' }, true);
@@ -756,16 +736,6 @@ router.post(<span class="string">'/'</span>,
         passengerEmail: val('eb-email'), seatCount: Number(val('eb-seats')),
       };
       const res = await apiExp('POST', '/bookings', body);
-      show('result-exp', await res.json(), !res.ok);
-    } catch (e) { show('result-exp', { error: e.message }, true); }
-  }
-
-  async function expPatchBooking() {
-    const id = val('exp-patch-id');
-    if (!id) return show('result-exp', { error: 'Escribe un ID de reserva' }, true);
-    $('result-exp').innerHTML = '<span class="loading"></span>';
-    try {
-      const res = await apiExp('PATCH', '/bookings/' + id, { status: val('exp-patch-status') });
       show('result-exp', await res.json(), !res.ok);
     } catch (e) { show('result-exp', { error: e.message }, true); }
   }

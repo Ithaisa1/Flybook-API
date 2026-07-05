@@ -1,7 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Booking } from './interfaces/booking.interface';
 import { CreateBookingDto } from './dto/create-booking.dto';
-import { UpdateBookingDto } from './dto/update-booking.dto';
 import { FlightsService } from '../flights/flights.service';
 
 @Injectable()
@@ -68,12 +67,6 @@ export class BookingsService {
       bookingDate: new Date().toISOString().split('T')[0],
     };
     this.bookings.push(booking);
-    return booking;
-  }
-
-  update(id: number, dto: UpdateBookingDto): Booking {
-    const booking = this.findOne(id);
-    Object.assign(booking, dto);
     return booking;
   }
 

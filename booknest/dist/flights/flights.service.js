@@ -86,11 +86,6 @@ let FlightsService = class FlightsService {
         this.flights.push(flight);
         return flight;
     }
-    update(id, dto) {
-        const flight = this.findOne(id);
-        Object.assign(flight, dto);
-        return flight;
-    }
     remove(id) {
         this.findOne(id);
         this.flights = this.flights.filter((f) => f.id !== id);

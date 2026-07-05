@@ -59,14 +59,6 @@ module.exports = function (flightsRef) {
     }
   );
 
-  // PATCH /bookings/:id
-  router.patch('/:id', parseParam('id'), (req, res) => {
-    const booking = bookings.find(b => b.id === req.params.id);
-    if (!booking) return res.status(404).json({ statusCode: 404, message: `Reserva #${req.params.id} no encontrada` });
-    Object.assign(booking, req.body);
-    res.json(booking);
-  });
-
   // DELETE /bookings/:id
   router.delete('/:id', parseParam('id'), (req, res) => {
     const idx = bookings.findIndex(b => b.id === req.params.id);

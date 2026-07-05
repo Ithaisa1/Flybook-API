@@ -1,7 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Flight } from './interfaces/flight.interface';
 import { CreateFlightDto } from './dto/create-flight.dto';
-import { UpdateFlightDto } from './dto/update-flight.dto';
 
 @Injectable()
 export class FlightsService {
@@ -82,12 +81,6 @@ export class FlightsService {
   create(dto: CreateFlightDto): Flight {
     const flight: Flight = { id: this.nextId++, ...dto };
     this.flights.push(flight);
-    return flight;
-  }
-
-  update(id: number, dto: UpdateFlightDto): Flight {
-    const flight = this.findOne(id);
-    Object.assign(flight, dto);
     return flight;
   }
 

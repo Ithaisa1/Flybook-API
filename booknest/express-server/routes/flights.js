@@ -44,14 +44,6 @@ router.post('/',
   }
 );
 
-// PATCH /flights/:id
-router.patch('/:id', parseParam('id'), (req, res) => {
-  const flight = flights.find(f => f.id === req.params.id);
-  if (!flight) return res.status(404).json({ statusCode: 404, message: `Vuelo #${req.params.id} no encontrado` });
-  Object.assign(flight, req.body);
-  res.json(flight);
-});
-
 // DELETE /flights/:id
 router.delete('/:id', parseParam('id'), (req, res) => {
   const idx = flights.findIndex(f => f.id === req.params.id);
